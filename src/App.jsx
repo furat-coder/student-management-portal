@@ -1,186 +1,139 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
-import Sidebar from "./components/Sidebar";
 import Header from "./components/Header";
-
-import Dashboard from "./pages/Dashboard";
-import Profile from "./pages/Profile";
-import Students from "./pages/Students";
-import Tasks from "./pages/Tasks";
-import RegisterStudent from "./pages/RegisterStudent";
+import Profile from "./components/Profile";
+import Dashboard from "./components/Dashboard";
+import StudentDirectory from "./components/StudentDirectory";
+import StudentRegistration from "./components/StudentRegistration";
+import TaskManager from "./components/TaskManager";
+import StudentData from "./components/StudentData";
 
 import "./App.css";
 
 function App() {
-  const [currentPage, setCurrentPage] = useState("dashboard");
-
-  // Dark mode
-  const [darkMode, setDarkMode] = useState(
-    localStorage.getItem("darkMode") === "true"
-  );
-
-  // Save theme and apply it to the whole page
-  useEffect(() => {
-    localStorage.setItem("darkMode", darkMode);
-
-    if (darkMode) {
-      document.body.classList.add("dark-mode");
-    } else {
-      document.body.classList.remove("dark-mode");
-    }
-  }, [darkMode]);
-
-  function toggleDarkMode() {
-    setDarkMode((currentMode) => !currentMode);
-  }
-
-  // Students
+  const [darkMode, setDarkMode] = useState(false);
+    
   const [students, setStudents] = useState([
-    {
+ {
       id: 1,
-      name: "Furat Yusuf",
-      studentId: "ST001",
-      email: "furat@example.com",
-      age: 20,
-      course: "Frontend Development",
-      status: "Active",
+      name: "Sara",
+      age: 19,
+      department: "Computer Science",
+      grade: "A",
+      cgpa: 3.8,
+      attendance: 95
     },
+
     {
       id: 2,
-      name: "Sara Ahmed",
-      studentId: "ST002",
-      email: "sara@example.com",
-      age: 21,
-      course: "UI/UX Design",
-      status: "Active",
-    },
-    {
-      id: 3,
-      name: "John Smith",
-      studentId: "ST003",
-      email: "john@example.com",
-      age: 22,
-      course: "JavaScript",
-      status: "Inactive",
-    },
+      name: "Mia",
+      age: 20,
+      department: "Software Engineering",
+      grade: "A+",
+      cgpa: 3.9,
+      attendance: 92
+    }
   ]);
 
-  function addStudent(student) {
-    setStudents((oldStudents) => [
-      ...oldStudents,
-      {
-        ...student,
-        id: Date.now(),
-      },
-    ]);
 
-    setCurrentPage("students");
-  }
-
-  function deleteStudent(id) {
-    setStudents((oldStudents) =>
-      oldStudents.filter((student) => student.id !== id)
-    );
-  }
-
-  // Tasks
   const [tasks, setTasks] = useState([
     {
       id: 1,
-      title: "Learn JavaScript",
-      completed: true,
+      title: "Complete React lesson",
+      completed: true
     },
+
     {
       id: 2,
-      title: "Practice React",
-      completed: false,
-    },
-    {
-      id: 3,
-      title: "Complete Student Portal",
-      completed: false,
-    },
+      title: "Build Student Portal",
+      completed: false
+    }
   ]);
 
-  function addTask(title) {
-    setTasks((oldTasks) => [
-      ...oldTasks,
-      {
-        id: Date.now(),
-        title: title,
-        completed: false,
-      },
+
+  function addStudent(newStudent) {
+
+    const student = {
+      ...newStudent,
+      id: students.length + 1
+    };
+
+    setStudents([
+      ...students,
+      student
     ]);
   }
 
+
+  function addTask(taskTitle) {
+
+    const newTask = {
+      id: tasks.length + 1,
+      title: taskTitle,
+      completed: false
+    };
+
+    setTasks([
+      ...tasks,
+      newTask
+    ]);
+  }
+
+
   function toggleTask(id) {
-    setTasks((oldTasks) =>
-      oldTasks.map((task) =>
+
+    setTasks(
+      tasks.map((task) =>
         task.id === id
-          ? { ...task, completed: !task.completed }
+          ? {
+              ...task,
+              completed: !task.completed
+            }
           : task
       )
     );
   }
 
-  function deleteTask(id) {
-    setTasks((oldTasks) =>
-      oldTasks.filter((task) => task.id !== id)
-    );
-  }
-
-  // Pages
-  function renderPage() {
-    switch (currentPage) {
-      case "dashboard":
-        return <Dashboard students={students} tasks={tasks} />;
-
-      case "profile":
-        return <Profile />;
-
-      case "students":
-        return (
-          <Students
-            students={students}
-            onDeleteStudent={deleteStudent}
-          />
-        );
-
-      case "tasks":
-        return (
-          <Tasks
-            tasks={tasks}
-            onAddTask={addTask}
-            onToggleTask={toggleTask}
-            onDeleteTask={deleteTask}
-          />
-        );
-
-      case "register":
-        return <RegisterStudent onAddStudent={addStudent} />;
-
-      default:
-        return <Dashboard students={students} tasks={tasks} />;
-    }
-  }
 
   return (
-    <div className="app">
-      <Sidebar
-        currentPage={currentPage}
-        onNavigate={setCurrentPage}
-      />
+    <div className={darkMode ? "app dark" : "app"}>
 
-      <div className="main-area">
-        <Header
-          darkMode={darkMode}
-          onToggleDarkMode={toggleDarkMode}
+      <Header />
+
+      <main>
+
+       <button
+      className="theme-button"
+      onClick={() => setDarkMode(!darkMode)}
+    >
+      {darkMode ? "☀️ Light Mode" : "🌙 Dark Mode"}
+    </button>
+        <Profile />
+
+        <Dashboard
+          students={students}
         />
 
-        <main className="content">
-          {renderPage()}
-        </main>
-      </div>
+        <StudentDirectory
+          students={students}
+        />
+
+        <StudentRegistration
+          addStudent={addStudent}
+        />
+
+        <TaskManager
+          tasks={tasks}
+          addTask={addTask}
+          toggleTask={toggleTask}
+        />
+
+        <StudentData
+          students={students}
+        />
+
+      </main>
+
     </div>
   );
 }
